@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Vote - {{ poll['question'] }}{% endblock %}
+
+{% block content %}
+<div class="poll-view">
+    <div class="poll-question">
+        <h1><i class="fas fa-question-circle"></i> {{ poll['question'] }}</h1>
+    </div>
+    
+    {% if not user_logged_in %}
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i> You are not logged in. 
+        <a href="{{ url_for('login') }}" class="alert-link">Login</a> or 
+        <a href="{{ url_for('register') }}" class="alert-link">Register</a> to vote and track your votes.
+    </div>
+    {% endif %}
+    
+    {% if has_voted %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> You have already voted on this poll.
+        <a href="{{ url_for('results', poll_id=poll['id']) }}" class="alert-link">
+            View Results
+        </a>
+    </div>
+    {% else %}
+    <form id="voteForm" class="vote-form">
+        <input type="hidden" name="poll_id" value="{{ poll['id'] }}">
+        
+        <div class="options-list">
+            {% for option in options %}
+            <label class="option-radio">
+                <input type="radio" name="option_id" value="{{ option['id'] }}" required>
+                <span class="radio-custom"></span>
+                <span class="option-text">{{ option['option_text'] }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-large">
+            <i class="fas fa-paper-plane"></i> Submit Vote
+        </button>
+    </form>
+    
+    <div id="message" class="message" style="display:none;"></div>
+    {% endif %}
+    
+    <div class="poll-footer">
+        <a href="{{ url_for('results', poll_id=poll['id']) }}" class="btn btn-secondary">
+            <i class="fas fa-chart-bar"></i> View Results
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('voteForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const messageDiv = document.getElementById('message');
+    
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+    
+    try {
+        const response = await fetch('{{ url_for("vote") }}', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            messageDiv.className = 'message message-success';
+            messageDiv.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.message;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                window.location.href = '{{ url_for("results", poll_id=poll["id"]) }}';
+            }, 1500);
+        } else {
+            messageDiv.className = 'message message-error';
+            messageDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + data.message;
+            messageDiv.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Vote';
+        }
+    } catch (error) {
+        messageDiv.className = 'message message-error';
+        messageDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> An error occurred. Please try again.';
+        messageDiv.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Vote';
+    }
+});
+</script>
+{% endblock %}
+

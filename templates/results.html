@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Results - {{ poll['question'] }}{% endblock %}
+
+{% block content %}
+<div class="results-view">
+    <div class="poll-question">
+        <h1><i class="fas fa-chart-bar"></i> Poll Results</h1>
+        <h2>{{ poll['question'] }}</h2>
+    </div>
+    
+    <div class="results-summary">
+        <div class="summary-card">
+            <i class="fas fa-users"></i>
+            <div>
+                <span class="summary-label">Total Votes</span>
+                <span class="summary-value">{{ total_votes }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="results-list">
+        {% for result in results %}
+        <div class="result-item">
+            <div class="result-header">
+                <span class="result-option">{{ result['option_text'] }}</span>
+                <span class="result-stats">
+                    <span class="result-percentage-badge">
+                        {{ "%.1f"|format((result['vote_count'] / total_votes * 100) if total_votes > 0 else 0) }}%
+                    </span>
+                    <span class="result-count">{{ result['vote_count'] }} vote{{ 's' if result['vote_count'] != 1 else '' }}</span>
+                </span>
+            </div>
+            <div class="result-bar-container">
+                <div class="result-bar" style="width: {{ (result['vote_count'] / total_votes * 100) if total_votes > 0 else 0 }}%">
+                    <span class="result-percentage">
+                        {{ "%.1f"|format((result['vote_count'] / total_votes * 100) if total_votes > 0 else 0) }}%
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if total_votes == 0 %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <p>No votes yet. Be the first to vote!</p>
+        <a href="{{ url_for('view_poll', poll_id=poll['id']) }}" class="btn btn-primary">
+            <i class="fas fa-vote-yea"></i> Vote Now
+        </a>
+    </div>
+    {% endif %}
+    
+    <div class="results-footer">
+        <a href="{{ url_for('view_poll', poll_id=poll['id']) }}" class="btn btn-primary">
+            <i class="fas fa-vote-yea"></i> Vote
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+    </div>
+</div>
+{% endblock %}
+

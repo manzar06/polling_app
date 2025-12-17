@@ -1,0 +1,47 @@
+ Online Polling System – Description
+
+Project Description:
+The Online Polling System is a simple web-based application that allows users to vote on a poll and instantly view the results. It is designed to understand basic web development concepts such as forms, data storage, and result calculation. The system ensures that each user can vote only once per poll.
+
+Key Features:
+
+Admin creates polls with multiple options
+
+Users vote on a poll
+
+One vote per user (basic validation)
+
+Real-time or instant result display
+
+Simple and clean UI
+
+
+Technologies Used:
+
+Frontend: HTML, CSS, JavaScript
+
+Backend: Python (Flask) / PHP (optional)
+
+Database: MySQL / SQLite / Local Storage
+
+
+How It Works:
+
+1. Admin creates a poll
+
+
+2. Poll is displayed to users
+
+
+3. User selects one option and submits vote
+
+
+4. Vote is stored in database
+
+
+5. System calculates and shows results
+things to consider --
+
+dont use symbols like ai , use font awesome or some other for logo and icons 
+readme report create in simple txt format only not like an ai md 
+dont use the purple gradient for color use some other color combinations 
